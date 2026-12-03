@@ -55,6 +55,7 @@ omarchy bar set io.github.s0rasiruha.stocks compact true --json    # "AAPL ▲0.
 | `symbols` | `["AAPL","NVDA","SPCX","GOOGL"]` | any Yahoo Finance symbols (stocks, ETFs, `BTC-USD`, `EURUSD=X`, `^GSPC`); a comma-separated string also works |
 | `refreshMinutes` | `5` | quote refresh interval (minimum 1) |
 | `tickerWidth` | `180` | tape width in px (minimum 80) |
+| `barSymbol` | `""` | pin one watchlist symbol, e.g. `BTC-USD`, as a static bar label; empty keeps the scrolling tape |
 | `scrollSpeed` | `20` | tape speed in px/s; `0` = static |
 | `compact` | `false` | drop the price from the tape |
 | `chartRange` | `1d` | one of `1d 5d 1mo 6mo 1y` (the panel chips set this) |

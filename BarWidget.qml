@@ -17,6 +17,20 @@ BarWidget {
   readonly property int tickerWidth: Model.tickerWidth(setting("tickerWidth", 180))
   readonly property real scrollSpeed: Model.scrollSpeed(setting("scrollSpeed", 20))
 
+  // A pinned symbol uses a naturally sized, stationary label; the panel
+  // continues to display the complete watchlist.
+  readonly property string barSymbol: String(setting("barSymbol", "")).trim().toUpperCase()
+  readonly property bool pinned: barSymbol !== ""
+  readonly property var pinnedQuote: {
+    var quotes = panelLoader.item ? panelLoader.item.shownQuotes : []
+    for (var i = 0; i < quotes.length; i++)
+      if (quotes[i].symbol === barSymbol) return quotes[i]
+    return null
+  }
+  readonly property string pinnedText: pinnedQuote
+    ? (root.vertical ? Model.verticalLabel(pinnedQuote) : Model.barLabel(pinnedQuote, panelLoader.item.compact))
+    : Model.loadingLabel(barSymbol)
+
   property bool pausedByUser: false
 
   function injectPanel() {
@@ -63,7 +77,7 @@ BarWidget {
   readonly property var tapeItems: panelLoader.item ? panelLoader.item.tapeItems : []
   readonly property color upColor: panelLoader.item ? panelLoader.item.upColor : button.foreground
   readonly property color downColor: panelLoader.item ? panelLoader.item.downColor : button.activeColor
-  readonly property bool hasTape: !root.vertical && tapeItems.length > 0
+  readonly property bool hasTape: !root.pinned && !root.vertical && tapeItems.length > 0
   // What the plain label shows when the tape has nothing: stacked SYM/arrow
   // on vertical bars, "AAPL …" / "AAPL !" otherwise.
   readonly property string fallbackText: panelLoader.item
@@ -132,9 +146,10 @@ BarWidget {
     anchors.fill: parent
     bar: root.bar
     text: root.fallbackText
-    labelVisible: !root.hasTape
+    labelVisible: !root.hasTape && !root.pinned
     hasVisualContent: true
-    fixedWidth: root.hasTape ? root.tickerWidth : -1
+    fixedWidth: root.pinned && !root.vertical ? pinnedLabel.implicitWidth + button.scaledHorizontalMargin * 2 : (root.hasTape ? root.tickerWidth : -1)
+    fixedHeight: root.pinned && root.vertical ? pinnedLabel.implicitHeight + button.scaledVerticalPadding * 2 : -1
     // The panel is the detail view, so no tooltip (as with omarchy.weather).
     tooltipText: ""
 
@@ -142,6 +157,19 @@ BarWidget {
       if (b === Qt.MiddleButton) root.refresh()
       else if (b === Qt.RightButton) root.togglePause()
       else root.togglePanel()
+    }
+
+    Text {
+      id: pinnedLabel
+      visible: root.pinned
+      anchors.centerIn: parent
+      text: root.pinnedText
+      textFormat: Text.PlainText
+      color: Model.isDown(root.pinnedQuote) ? root.downColor
+        : (Model.isUp(root.pinnedQuote) ? root.upColor : button.foreground)
+      font.family: button.fontFamily
+      font.pixelSize: button.fontSize
+      renderType: Text.NativeRendering
     }
 
     // ---- Tape viewport: a run of every item, repeated enough times to cover

@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.5d0tal1gat0r.stocks",
+  "id": "io.github.s0rasiruha.stocks",
   "name": "Stocks",
   "version": "0.1.0",
-  "author": "5d0tal1gat0r",
+  "author": "s0rasiruha; original by 5d0tal1gat0r",
   "license": "MIT",
   "description": "Stock ticker pill with a quotes panel for the Omarchy bar (Yahoo Finance, no API key).",
-  "kinds": ["bar-widget"],
+  "kinds": [
+    "bar-widget"
+  ],
   "entryPoints": {
     "barWidget": "BarWidget.qml"
   },
@@ -15,6 +17,6 @@
     "description": "Cycling stock ticker with a quotes panel",
     "category": "Info",
     "allowMultiple": false,
-    "defaultSection": "center"
+    "defaultSection": "centerEnd"
   }
 }

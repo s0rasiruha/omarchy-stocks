@@ -27,9 +27,11 @@ BarWidget {
       if (quotes[i].symbol === barSymbol) return quotes[i]
     return null
   }
-  readonly property string pinnedText: pinnedQuote
+  readonly property string pinnedFullText: pinnedQuote
     ? (root.vertical ? Model.verticalLabel(pinnedQuote) : Model.barLabel(pinnedQuote, panelLoader.item.compact))
     : Model.loadingLabel(barSymbol)
+  readonly property string pinnedText: barSymbol === "BTC-USD"
+    ? pinnedFullText.replace(/^BTC-USD/, "BTC") : pinnedFullText
 
   property bool pausedByUser: false
 
